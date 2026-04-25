@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tebak Tanggal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #f5f4f0;
+      --color-text-primary: #1a1a1a;
+      --color-text-secondary: #6b6b68;
+      --color-border-primary: rgba(0,0,0,0.4);
+      --color-border-secondary: rgba(0,0,0,0.3);
+      --color-border-tertiary: rgba(0,0,0,0.15);
+      --color-text-success: #0f6e56;
+      --color-text-danger: #a32d2d;
+      --border-radius-md: 8px;
+      --border-radius-lg: 12px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-background-primary: #1e1e1c;
+        --color-background-secondary: #2a2a28;
+        --color-text-primary: #f0ede6;
+        --color-text-secondary: #a09e97;
+        --color-border-primary: rgba(255,255,255,0.4);
+        --color-border-secondary: rgba(255,255,255,0.3);
+        --color-border-tertiary: rgba(255,255,255,0.15);
+        --color-text-success: #5dcaa5;
+        --color-text-danger: #f09595;
+      }
+    }
+    body { background: var(--color-background-primary); font-family: Arial, sans-serif; }
+    .wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
+    .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-lg); padding: 2.5rem 2rem; max-width: 380px; width: 100%; text-align: center; }
+    .icon-sun { width: 48px; height: 48px; margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center; }
+    .title { font-size: 20px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 0.5rem; }
+    .subtitle { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 2rem; line-height: 1.6; }
+    .input-label { font-size: 12px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; display: block; }
+    .pin-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 1.5rem; }
+    .pin-box { width: 44px; height: 52px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 500; color: var(--color-text-primary); position: relative; transition: border-color 0.15s; cursor: pointer; }
+    .pin-box.filled { border-color: var(--color-border-primary); }
+    .pin-box.dot::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--color-text-primary); display: block; }
+    .real-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .btn { width: 100%; padding: 12px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-text-primary); color: var(--color-background-primary); font-size: 15px; font-weight: 500; cursor: pointer; transition: opacity 0.15s; }
+    .btn:hover { opacity: 0.85; }
+    .btn:active { transform: scale(0.98); }
+    .msg { margin-top: 1.25rem; font-size: 15px; font-weight: 500; min-height: 24px; }
+    .msg.ok { color: var(--color-text-success); }
+    .msg.err { color: var(--color-text-danger); }
+    .result-box { display: none; margin-top: 1.5rem; padding: 1rem; background: var(--color-background-secondary); border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); }
+    .result-label { font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+    .result-value { font-size: 28px; font-weight: 500; color: var(--color-text-primary); letter-spacing: 0.15em; }
+    .wave { display: flex; gap: 3px; justify-content: center; margin-bottom: 1.5rem; }
+    .wave span { width: 4px; border-radius: 2px; background: var(--color-text-primary); opacity: 0.15; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="icon-sun">
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- stem -->
+        <line x1="24" y1="44" x2="24" y2="26" stroke="var(--color-text-primary)" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- leaf left -->
+        <path d="M24 36 C20 34 16 30 17 26 C20 28 23 32 24 36Z" stroke="var(--color-text-primary)" stroke-width="1.2" stroke-linejoin="round" fill="none"/>
+        <!-- leaf right -->
+        <path d="M24 33 C28 31 32 27 31 23 C28 25 25 29 24 33Z" stroke="var(--color-text-primary)" stroke-width="1.2" stroke-linejoin="round" fill="none"/>
+        <!-- petal left outer -->
+        <path d="M24 26 C18 24 14 18 16 11 C19 14 22 20 24 26Z" stroke="var(--color-text-primary)" stroke-width="1.5" stroke-linejoin="round" fill="none"/>
+        <!-- petal right outer -->
+        <path d="M24 26 C30 24 34 18 32 11 C29 14 26 20 24 26Z" stroke="var(--color-text-primary)" stroke-width="1.5" stroke-linejoin="round" fill="none"/>
+        <!-- petal center -->
+        <path d="M24 26 C21 20 21 13 24 8 C27 13 27 20 24 26Z" stroke="var(--color-text-primary)" stroke-width="1.5" stroke-linejoin="round" fill="none"/>
+      </svg>
+    </div>
+
+    <div class="wave">
+      <span style="height:8px"></span>
+      <span style="height:14px"></span>
+      <span style="height:10px"></span>
+      <span style="height:16px"></span>
+      <span style="height:8px"></span>
+      <span style="height:12px"></span>
+      <span style="height:6px"></span>
+    </div>
+
+    <h2 class="title">Kapan kita ke pantai?</h2>
+    <p class="subtitle">Masukkan tanggalnya dalam format <strong>DDMMYY</strong></p>
+
+    <span class="input-label">Tanggal</span>
+    <div class="pin-row" id="pinRow" onclick="document.getElementById('realInput').focus()">
+      <div class="pin-box" id="b0"></div>
+      <div class="pin-box" id="b1"></div>
+      <div class="pin-box" id="b2"></div>
+      <div class="pin-box" id="b3"></div>
+      <div class="pin-box" id="b4"></div>
+      <div class="pin-box" id="b5"></div>
+    </div>
+
+    <input class="real-input" type="tel" id="realInput" maxlength="6" inputmode="numeric" autocomplete="off">
+
+    <button class="btn" onclick="cek()">Kirim</button>
+
+    <div class="msg" id="msg"></div>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-label">Pin gembok</div>
+      <div class="result-value" id="resultVal"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var val = '';
+  var input = document.getElementById('realInput');
+
+  document.getElementById('pinRow').addEventListener('click', function() {
+    input.focus();
+  });
+
+  input.addEventListener('input', function(e) {
+    val = this.value.replace(/[^0-9]/g,'').slice(0,6);
+    this.value = val;
+    renderBoxes();
+    clearMsg();
+  });
+
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') cek();
+  });
+
+  function renderBoxes() {
+    for (var i = 0; i < 6; i++) {
+      var b = document.getElementById('b' + i);
+      b.className = 'pin-box';
+      if (i < val.length) {
+        b.classList.add('filled');
+        b.classList.add('dot');
+      }
+    }
+  }
+
+  function clearMsg() {
+    document.getElementById('msg').textContent = '';
+    document.getElementById('msg').className = 'msg';
+    document.getElementById('resultBox').style.display = 'none';
+  }
+
+  function cek() {
+    var msg = document.getElementById('msg');
+    var box = document.getElementById('resultBox');
+    if (val === '230424') {
+      msg.className = 'msg ok';
+      msg.textContent = 'Benar! Ini pin gemboknya';
+      document.getElementById('resultVal').textContent = '2529';
+      box.style.display = 'block';
+    } else {
+      msg.className = 'msg err';
+      msg.textContent = val.length < 6 ? 'Isi 6 angka dulu ya' : 'Jawaban salah, coba lagi';
+      box.style.display = 'none';
+    }
+  }
+
+  setTimeout(function() { input.focus(); }, 300);
+</script>
+</body>
+</html>
